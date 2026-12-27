@@ -1,0 +1,33 @@
+server:
+  port: ${PORT:8080}
+  address: 0.0.0.0
+spring:
+  datasource:
+    url: ${JDBC_URL:jdbc:h2:mem:medicore;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1}
+    username: ${DB_USER:sa}
+    password: ${DB_PASSWORD:}
+    hikari:
+      maximum-pool-size: 5
+  sql:
+    init:
+      mode: always
+  cache:
+    type: ${CACHE_TYPE:simple}
+    redis:
+      time-to-live: 120s
+  data:
+    redis:
+      url: ${REDIS_URL:redis://localhost:6379}
+  ai:
+    model:
+      embedding: none
+    openai:
+      api-key: ${OPENAI_API_KEY:disabled}
+      chat:
+        options:
+          model: ${AI_MODEL:gpt-4o-mini}
+app:
+  jwt-secret: ${JWT_SECRET:local-development-only-secret-change-me}
+  demo-mode: ${DEMO_MODE:true}
+  demo-password: ${DEMO_PASSWORD:MediCoreDemo123!}
+  admin-password: ${ADMIN_PASSWORD:}
