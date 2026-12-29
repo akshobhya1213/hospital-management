@@ -22,5 +22,11 @@ class Seed implements CommandLineRunner {
    user("doctor@medicore.demo","Dr. Ananya Rao","DOCTOR",demoPassword);
    user("reception@medicore.demo","Front Desk","RECEPTIONIST",demoPassword);
    user("patient@medicore.demo","Aarav Kumar","PATIENT",demoPassword);
+   db.update("INSERT INTO patients(name,email,phone,age,blood_group) VALUES(?,?,?,?,?)","Aarav Kumar","patient@medicore.demo","555-0101",28,"O+");
+   db.update("INSERT INTO patients(name,email,phone,age,blood_group) VALUES(?,?,?,?,?)","Meera Shah","meera@example.test","555-0102",35,"A+");
+   db.update("INSERT INTO patients(name,email,phone,age,blood_group) VALUES(?,?,?,?,?)","Vikram Sen","vikram@example.test","555-0103",44,"B+");
+   db.update("INSERT INTO doctors(name,email,specialty,hours) VALUES(?,?,?,?)","Dr. Ananya Rao","doctor@medicore.demo","General Medicine","09:00–17:00");
+   db.update("INSERT INTO doctors(name,email,specialty,hours) VALUES(?,?,?,?)","Dr. Kiran Mehta","kiran@example.test","Cardiology","09:00–17:00");
+   db.update("INSERT INTO doctors(name,email,specialty,hours) VALUES(?,?,?,?)","Dr. Nisha Patel","nisha@example.test","Dermatology","09:00–17:00");
  }
 }
