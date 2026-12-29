@@ -28,5 +28,10 @@ class Seed implements CommandLineRunner {
    db.update("INSERT INTO doctors(name,email,specialty,hours) VALUES(?,?,?,?)","Dr. Ananya Rao","doctor@medicore.demo","General Medicine","09:00–17:00");
    db.update("INSERT INTO doctors(name,email,specialty,hours) VALUES(?,?,?,?)","Dr. Kiran Mehta","kiran@example.test","Cardiology","09:00–17:00");
    db.update("INSERT INTO doctors(name,email,specialty,hours) VALUES(?,?,?,?)","Dr. Nisha Patel","nisha@example.test","Dermatology","09:00–17:00");
+   Long p=db.queryForObject("SELECT id FROM patients WHERE email='patient@medicore.demo'",Long.class);
+   Long d=db.queryForObject("SELECT id FROM doctors WHERE email='doctor@medicore.demo'",Long.class);
+   LocalDateTime slot=LocalDateTime.now(java.time.ZoneId.of("Asia/Kolkata")).plusDays(1).withHour(10).withMinute(0).withSecond(0).withNano(0);
+   db.update("INSERT INTO appointments(patient_id,doctor_id,slot,active_slot,status,reason) VALUES(?,?,?,?,?,?)",p,d,slot,slot,"BOOKED","Routine check-up");
+   db.update("INSERT INTO bills(patient_id,description,amount,status) VALUES(?,?,?,?)",p,"Consultation",650,"UNPAID");
  }
 }
