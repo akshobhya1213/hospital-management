@@ -46,4 +46,10 @@ class AppointmentService {
    alert(((Number)row.get("patient_id")).longValue(),"Appointment rescheduled to "+slot.toString().replace('T',' ')+" IST.");
    db.update("INSERT INTO audit_logs(actor,action,detail) VALUES(?,?,?)",actor,"RESCHEDULE_APPOINTMENT","Appointment #"+id);
  }
+ @Scheduled(fixedDelay=60000) @Transactional public void reminders(){
+   for(Map<String,Object> row:db.queryForList("SELECT id,patient_id,slot FROM appointments WHERE status='BOOKED' AND reminder_sent=FALSE AND slot BETWEEN ? AND ?",now(),now().plusHours(24))){
+     if(db.update("UPDATE appointments SET reminder_sent=TRUE WHERE id=? AND reminder_sent=FALSE AND status='BOOKED'",row.get("id"))==1)
+       alert(((Number)row.get("patient_id")).longValue(),"Reminder: upcoming appointment at "+row.get("slot")+" IST.");
+   }
+ }
 }
