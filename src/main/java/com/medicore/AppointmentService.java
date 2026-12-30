@@ -22,4 +22,14 @@ class AppointmentService {
    alert(patient,"Appointment confirmed for "+slot.toString().replace('T',' ')+" IST.");
    db.update("INSERT INTO audit_logs(actor,action,detail) VALUES(?,?,?)",actor,"BOOK_APPOINTMENT","Doctor ID "+doctor);
  }
+ @Transactional public void change(long id,String status,String actor,String role){
+   List<Map<String,Object>> rows=db.queryForList("SELECT a.*,p.email AS patient_email,d.email AS doctor_email FROM appointments a JOIN patients p ON p.id=a.patient_id JOIN doctors d ON d.id=a.doctor_id WHERE a.id=? FOR UPDATE",id);
+   if(rows.isEmpty())throw new ResponseStatusException(HttpStatus.NOT_FOUND,"Appointment not found.");
+   Map<String,Object> row=rows.getFirst();
+   if(role.equals("PATIENT") && (!actor.equals(row.get("patient_email"))||!status.equals("CANCELLED")) || role.equals("DOCTOR") && !actor.equals(row.get("doctor_email")))throw new ResponseStatusException(HttpStatus.FORBIDDEN,"Not permitted.");
+   if(!"BOOKED".equals(row.get("status")) || !Set.of("CANCELLED","COMPLETED").contains(status))throw new ResponseStatusException(HttpStatus.CONFLICT,"Only booked appointments can be cancelled or completed.");
+   db.update("UPDATE appointments SET status=?,active_slot=NULL WHERE id=?",status,id);
+   alert(((Number)row.get("patient_id")).longValue(),"Appointment #"+id+" "+status.toLowerCase()+".");
+   db.update("INSERT INTO audit_logs(actor,action,detail) VALUES(?,?,?)",actor,"APPOINTMENT_"+status,"Appointment #"+id);
+ }
 }
