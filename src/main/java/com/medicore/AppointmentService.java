@@ -32,4 +32,18 @@ class AppointmentService {
    alert(((Number)row.get("patient_id")).longValue(),"Appointment #"+id+" "+status.toLowerCase()+".");
    db.update("INSERT INTO audit_logs(actor,action,detail) VALUES(?,?,?)",actor,"APPOINTMENT_"+status,"Appointment #"+id);
  }
+ @Transactional public void reschedule(long id,LocalDateTime slot,String actor,String role){
+   if(slot.isBefore(now()) || slot.getHour()<9 || slot.getHour()>=17 || slot.getMinute()%30!=0 || slot.getSecond()!=0 || slot.getNano()!=0)throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Choose a future 30-minute slot between 09:00 and 17:00 IST.");
+   var rows=db.queryForList("SELECT a.*,p.email AS patient_email FROM appointments a JOIN patients p ON p.id=a.patient_id WHERE a.id=? FOR UPDATE",id);
+   if(rows.isEmpty())throw new ResponseStatusException(HttpStatus.NOT_FOUND,"Appointment not found.");
+   var row=rows.getFirst();
+   if(role.equals("DOCTOR") || role.equals("PATIENT")&&!actor.equals(row.get("patient_email")))throw new ResponseStatusException(HttpStatus.FORBIDDEN,"Not permitted.");
+   if(!"BOOKED".equals(row.get("status")))throw new ResponseStatusException(HttpStatus.CONFLICT,"Only booked appointments can be rescheduled.");
+   long doctor=((Number)row.get("doctor_id")).longValue();
+   db.queryForList("SELECT id FROM doctors WHERE id=? FOR UPDATE",doctor);
+   if(db.queryForObject("SELECT COUNT(*) FROM appointments WHERE doctor_id=? AND active_slot=? AND id<>?",Long.class,doctor,slot,id)>0)throw new ResponseStatusException(HttpStatus.CONFLICT,"That appointment slot is already booked.");
+   db.update("UPDATE appointments SET slot=?,active_slot=?,reminder_sent=FALSE WHERE id=?",slot,slot,id);
+   alert(((Number)row.get("patient_id")).longValue(),"Appointment rescheduled to "+slot.toString().replace('T',' ')+" IST.");
+   db.update("INSERT INTO audit_logs(actor,action,detail) VALUES(?,?,?)",actor,"RESCHEDULE_APPOINTMENT","Appointment #"+id);
+ }
 }
