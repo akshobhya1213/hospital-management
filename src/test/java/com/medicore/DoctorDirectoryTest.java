@@ -46,4 +46,22 @@ class DoctorDirectoryTest {
             verify(db, times(1)).queryForList(SQL);
         }
     }
+
+    @Test
+    void evictedDirectoryCacheReloadsFromDatabase() {
+        try (var context = new AnnotationConfigApplicationContext(CacheTestConfig.class)) {
+            var db = context.getBean(JdbcTemplate.class);
+            var directory = context.getBean(DoctorDirectory.class);
+            var updated = List.<Map<String,Object>>of(
+                Map.of("id", 1L, "name", "Dr. Example", "specialty", "General Medicine", "hours", "10:00–17:00"));
+            when(db.queryForList(SQL)).thenReturn(FIRST).thenReturn(updated);
+
+            assertEquals(FIRST, directory.list());
+            var cache = context.getBean(CacheManager.class).getCache("doctors");
+            assertNotNull(cache);
+            cache.clear();
+            assertEquals(updated, directory.list());
+            verify(db, times(2)).queryForList(SQL);
+        }
+    }
 }
